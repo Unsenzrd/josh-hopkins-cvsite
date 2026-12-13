@@ -254,6 +254,20 @@ body[data-lake] :is(.lab,.explore,#theme){visibility:hidden}
 @keyframes ripple{to{transform:scaleX(.63);opacity:.54}}
 @media(max-width:820px){.sunrise{left:50%;top:29%}.dawn{background:radial-gradient(ellipse at 50% 29%,color-mix(in srgb,var(--red) 9%,transparent),transparent 45%)}.dawn>svg{top:-18%;width:170%;left:-65%}}
 @media(prefers-reduced-motion:reduce){.orbit,.ripple{animation:none}.dawn,#hero canvas{transition:none}}
+/* Keep native anchor history, focus and scroll interruption. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  html:has(body.wide) { scroll-behavior: auto }
+  @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
+    #hero { view-timeline-name: --lake-exit; view-timeline-inset: 0 }
+    body:not(.wide) #hero canvas {
+      animation: lake-depth linear both;
+      animation-timeline: --lake-exit;
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes lake-depth { from { translate: 0 0 } to { translate: 0 10% } }
+  }
+}
 </style><body><script>
 (()=>{const root=document.body;
 let saved;try{saved=localStorage.getItem('jh-colour-scheme')}catch{}
