@@ -185,7 +185,13 @@ main p{font-size:clamp(17px,1.4vw,22px);line-height:1.57;letter-spacing:-.014em;
 main summary{list-style:none;display:flex;align-items:center;gap:16px}
 main summary::-webkit-details-marker{display:none}
 main summary:after{content:'+';color:var(--red);font:300 24px/1 Mono,monospace}
-main details[open]>summary:after{content:'−'}
+main summary:after{display:inline-block}
+main details[open]:not(.closing)>summary:after{transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+ main summary:after{transition:transform .3s cubic-bezier(.25,.7,.25,1)}
+}
+.reveal{display:flow-root}
+.reveal.moving{overflow:hidden}
 main summary:hover,main a:hover,nav a:hover{color:var(--red)}
 main small{font:500 12px/1.6 Mono,monospace;color:var(--red);letter-spacing:.04em}
 .history details{border-top:1px solid var(--rule)}
@@ -245,10 +251,10 @@ body[data-lake] :is(.lab,.explore,#theme){visibility:hidden}
 #hero canvas,.dawn{transition:opacity .65s ease}
 .dawn{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .65s ease,visibility 0s .65s;background:radial-gradient(ellipse 40% 43% at 72% 47%,color-mix(in srgb,var(--red) 10%,transparent),transparent)}
 [data-lake] .dawn{opacity:1;visibility:visible;transition:none}
-.dawn>svg{position:absolute;width:100%;height:100%;color:var(--ink);opacity:.06;mask-image:linear-gradient(90deg,transparent 30%,black 55%)}
+.dawn>svg{position:absolute;width:100%;height:100%;color:var(--ink);opacity:.06;mask-image:linear-gradient(90deg,transparent 30%,black 55%),linear-gradient(black 49%,transparent 60%);mask-composite:intersect}
 .sunrise{position:absolute;left:72%;top:47%;transform:translate(-50%,-50%);text-align:center;color:var(--ink);white-space:nowrap;font:500 10px/1.6 Mono,monospace;letter-spacing:.19em;text-transform:uppercase}
 .sunrise svg{width:94px;display:block;margin:0 auto 15px;color:var(--red)}
-.sunrise svg{height:94px}.sunrise .orbit,.sunrise .disc{position:absolute;top:0;left:0;right:0}.orbit{will-change:transform;transform-origin:center;animation:orbit 2.3s linear infinite}
+.sunrise svg{height:94px}.sunrise .orbit,.sunrise .disc{position:absolute;top:0;left:0;right:0}.orbit{overflow:visible;will-change:transform;transform-origin:center;animation:orbit 2.3s linear infinite}
 .ripple{transform-origin:center;animation:ripple 1.9s ease-in-out infinite alternate}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes ripple{to{transform:scaleX(.63);opacity:.54}}
@@ -322,7 +328,7 @@ window.lakeReady=state=>{
 <svg viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M340 351Q525 315 597 275T725 286T837 329Q945 329 1043 246T1200 219V360H340Z"/><path fill="currentColor" d="M430 360Q600 282 747 336T1010 320T1200 267V360Z"/></svg>
 <div class="sunrise"><svg aria-hidden="true" viewBox="0 0 100 100">
 <circle cx="50" cy="50" r="46" stroke="currentColor" opacity=".22" fill="none"/>
-</svg><svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 50A46 46 0 0 1 95 40A45 45 0 0 0 4 50" fill="currentColor" stroke="currentColor" stroke-width="1.7"/></svg><svg class="disc" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M28 53a22 22 0 0 1 44 0Z"/>
+</svg><svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><path d="M5.6 62 C-2 35 17 2 50 2 C75 2 98 22 96 51 C94 25 74 6.2 50 6.2 C22 6.2 -1 32 5.6 62Z" fill="currentColor"/></svg><svg class="disc" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M28 53a22 22 0 0 1 44 0Z"/>
 <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M19 54h62"/>
 <path class="ripple" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M31 60h36M38 66h26M44 72h10"/></svg>Loading Stillwater</div></div><div id=paper></div>
 
@@ -449,6 +455,42 @@ send.disabled=n>=12;
 if(online&&n)timer=setTimeout(()=>{n--;done++;update()},550)
 }
 toggle.onclick=()=>{online=!online;update()};send.onclick=()=>{n++;update()};
-document.querySelectorAll('article details,#notes details,.opening details').forEach(d=>{const title=d.querySelector('summary'),label=title.textContent;d.ontoggle=()=>title.textContent=d.open?'Close':label});
+// Preserve native disclosure controls and keyboard activation.
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+if(Element.prototype.animate) document.querySelectorAll('main details').forEach(panel=>{
+ const summary=panel.querySelector('summary');
+ const content=document.createElement('div');
+ content.className='reveal';
+ while(summary.nextSibling)content.append(summary.nextSibling);
+ panel.append(content);
+ let motion;
+ function finish(open){
+   panel.open=open;
+   panel.classList.remove('closing');
+   content.classList.remove('moving');
+   motion?.cancel();
+   motion=null;
+ }
+ summary.addEventListener('click',event=>{
+   if(event.defaultPrevented)return;
+   if(reduceMotion.matches&&!motion)return;
+   event.preventDefault();
+   const opening=!panel.open||panel.classList.contains('closing');
+   if(reduceMotion.matches){finish(opening);return}
+   const height=panel.open?content.getBoundingClientRect().height:0;
+   const opacity=panel.open?getComputedStyle(content).opacity:0;
+   motion?.cancel();
+   panel.open=true;
+   panel.classList.toggle('closing',!opening);
+   content.classList.add('moving');
+   const end=opening?content.getBoundingClientRect().height:0;
+   const animation=content.animate([
+     {height:height+'px',opacity},
+     {height:end+'px',opacity:opening?1:0}
+   ],{duration:opening?410:300,easing:'cubic-bezier(.25,.75,.25,1)',fill:'both'});
+   motion=animation;
+   animation.onfinish=()=>{if(motion===animation)finish(opening)};
+ });
+});
 })();
 </script></html>
