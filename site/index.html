@@ -1,6 +1,6 @@
 <!doctype html><html lang=en data-accent="amp" data-layout="paper" data-logo="ridge" data-grain="fine"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Josh Hopkins — .NET engineer &amp; engineering manager</title>
 <meta name="description" content="Josh Hopkins, a .NET engineer and engineering manager in Wiltshire. Software for manufacturing and logistics, personal projects and notes on making things.">
-<link rel="preload" href="/assets/type.e3a28eade2.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/type.83c005d49d.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" as="script" href="/assets/stillwater.82062eae67.js"><style>
+<link rel="preload" href="/assets/type.e3a28eade2.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/type.83c005d49d.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" as="script" href="/assets/stillwater.f0f339cb46.js"><style>
 @font-face{font-family:Archivo;font-weight:400 700;font-display:swap;src:url(/assets/type.e3a28eade2.woff2) format("woff2")}@font-face{font-family:Mono;font-weight:400 500;font-display:swap;src:url(/assets/type.83c005d49d.woff2) format("woff2")}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);--page:#f4f1e9;--ink:#1b2526;--rule:#18222133;--red:#b4432b;font:17px/1.55 Archivo,system-ui;transition:none}
 body.night{--page:#101819;--ink:#f8f2e5;--rule:#fcf4dd38;--red:#f9ab88;color-scheme:dark}
@@ -286,6 +286,36 @@ body[data-lake] :is(.lab,.explore,#theme){visibility:hidden}
  header nav a[href="#notes"]{display:inline}
  header nav{gap:clamp(8px,2.6vw,15px)}
 }
+/* Lake touch controls */
+[data-layout=paper] body.wide #hero{height:100vh;height:100dvh;min-height:0;max-height:none;aspect-ratio:auto}
+.wide canvas{touch-action:none}
+body.wide .lab{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:auto;max-height:none;padding:2px 6px;gap:3px;overflow:visible;background:#101819df;border-radius:24px}
+.wide .lab>label span{position:absolute;clip-path:inset(50%)}
+body .lab #season{-webkit-appearance:none;appearance:none;line-height:1.35;min-height:44px;border:0;box-shadow:none;border-radius:22px;padding:0 30px 0 12px;max-width:none;background:transparent;font:500 16px Archivo,system-ui}
+body .lab>label{position:relative}
+body .lab>label:after{content:'';position:absolute;right:12px;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;pointer-events:none}
+body:not(.wide) .lab #season{border:1px solid var(--rule)}
+.wide .lab details.scene{width:auto}
+.wide .scene summary{list-style:none;display:flex;align-items:center;min-height:44px;padding:0 11px;gap:10px;font:500 14px Archivo,system-ui;letter-spacing:0}
+.scene summary::-webkit-details-marker{display:none}
+.scene summary:before{content:'';height:18px;width:1px;background:#ffffff45}
+.wide .lab .switches{position:absolute;top:calc(100% + 8px);left:0;width:min(324px,100vw - 28px);max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;gap:17px;padding:16px;background:#101819f5;border:1px solid #ffffff24;border-radius:18px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.picker span{grid-column:1/-1;text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px;color:#efdfc9}
+.wide .lab .picker button{min-height:44px;border-radius:10px;background:#ffffff10;color:#faf4e8;text-align:center;font:500 15px Archivo,system-ui;text-decoration:none;touch-action:manipulation}
+.wide .lab .picker button:is([aria-pressed=true],:active){background:#f5af8f;color:#152425}
+.wide .lab .picker button:hover{box-shadow:inset 0 0 0 1px #ffffff40}
+body.wide header{top:max(15px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));height:44px;padding:0}
+.wide #theme,.wide #pause{width:44px;height:44px}
+[data-layout=paper] body.wide .explore{bottom:max(14px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));padding:4px 15px 4px 4px;background:#101819cf}
+.wide #expand{min-height:44px;font-size:13px}
+@media(max-width:355px){.wide .scene summary{font-size:12px;padding-inline:4px;gap:6px}}
+@media(min-width:550px) and (max-height:480px){
+ .wide .lab .switches{width:min(540px,100vw - 54px);gap:9px;padding:10px}
+ .picker:not(:last-child){grid-template-columns:repeat(3,1fr) 1.45fr}
+ .wide .lab .picker button{font-size:14px}
+ .picker span{margin:0}
+}
 </style><body><script>
 (()=>{const root=document.body;
 let saved;try{saved=localStorage.getItem('jh-colour-scheme')}catch{}
@@ -340,10 +370,16 @@ window.lakeReady=state=>{
 <aside class=lab aria-label="Lake settings">
 <label><span>Season</span><select id=season><option selected>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select></label>
 <details class=scene><summary>Explore options</summary><div class=switches>
+<div class=picker role=group aria-label="Camera"><span>Camera</span>
+<button data-view="0">Vista</button><button data-view="1">Waterline</button><button data-view="2">Cabin</button><button data-view="3">Bank</button></div>
+<div class=picker role=group aria-label="Moments"><span>Wildlife &amp; cabin</span>
+<button data-guest="1">Deer</button><button data-guest="2">Fox</button><button data-guest="3">Rabbit</button><button data-guest="4">Cabin at night</button></div>
+<div class=picker><button id=texture aria-pressed=true>Film grain</button><button id=reset>Reset view</button></div>
+<div hidden>
 <label>Film grain<select id=grain><option value=fine>Fine</option><option value=off>Off</option></select></label>
 <label>Camera<select id=frame><option>Vista</option><option>Waterline</option><option>Cabin</option><option>Bank</option></select></label>
 <label>Wildlife &amp; cabin<select id=event><option>Choose a moment</option><option>Deer</option><option>Fox</option><option>Rabbit</option><option>Cabin silhouette (night)</option></select></label>
-<button id=reset>Reset view</button></div></details></aside>
+</div></div></details></aside>
 <main id=intro>
 <section class=opening><div class=eyebrow>01 / Hello</div><div>
 <h2>I like getting to the bottom of <em>complicated things.</em></h2>
@@ -435,7 +471,7 @@ window.lakeReady=state=>{
 <script>
 requestAnimationFrame(()=>requestAnimationFrame(()=>{
  const scene=document.createElement('script');
- scene.src='/assets/stillwater.82062eae67.js';
+ scene.src='/assets/stillwater.f0f339cb46.js';
  scene.onerror=()=>lakeReady('failed');
  window.addEventListener('error',e=>{if(e.filename===scene.src&&document.body.dataset.lake)lakeReady('failed')});
  // Allow mobile compositors to paint the spinner before WebGL setup.
