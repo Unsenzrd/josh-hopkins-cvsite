@@ -2,17 +2,42 @@
 
 [**joshhopkins.co.uk**](https://joshhopkins.co.uk/) · [**joshhopkins.dev**](https://joshhopkins.dev/)
 
-My personal site brings together my engineering experience, projects, occasional writing and a little of life beyond the keyboard. The selected work includes an interactive demo of how queued orders recover after an outage, an NFL tracker and the lake you see when you arrive.
+I sat down one Saturday to rethink my CV site and lost most of the day building a little house by a lake. I’d quite happily live there.
+
+The old site gave you a decent idea of where I’d worked. I wanted this one to give you some sense of what it’s like to work with me, what I enjoy making and where my mind wanders when I’ve got five minutes to myself.
+
+So I started again.
+
+## Finding the feel
+
+I’m a photographer, and I love those quiet moments when you’re out somewhere beautiful with a camera. I wanted a little of that feeling when you first land on the page.
+
+I started with the light, the type and the space around them. I liked the texture of fine art paper, the warmth of a vermilion brushstroke and the idea of the landscape fading into the page. The little seal on the lake reads 凪 (*nagi*), a lull in the wind.
+
+I worked through the design with AI, trying ideas in the browser and keeping the bits that felt like me. Sometimes that meant stripping something back. Sometimes it meant spending a surprising amount of time working out how a rabbit ought to hop.
 
 ## Stillwater
 
-I wanted to build somewhere I’d like to live. Stillwater is a small 3D world built with Three.js and WebGL 2. My favourite way to explore it is to pick a camera angle and watch how the same landscape changes through the seasons.
+The first version of the landscape had a house that moved when the wind blew. We’ve since persuaded it to stay put.
 
-- Choose **Explore scene** and open **Explore options** to move between Vista, Waterline, Cabin, Bank and Koi pond.
-- Try **Bank** for wildlife, or tap the water in **Koi pond** to draw the fish closer.
-- Switch between day and night to change the lighting and page theme together. The site starts with the system preference and remembers a manual choice.
+Stillwater is now a little 3D world built with Three.js and WebGL 2. My favourite part is changing the seasons. Pick a spot by the water and watch the spring blossom give way to autumn colour, then see what the same view feels like with snow on the roof and the lights on inside.
 
-The scene adapts rendering quality to device performance. Visitors can pause motion, and the scene starts paused when reduced motion is requested.
+There’s a bit of photography in the way I’ve framed each view. There’s also a lot of engineering in the things I hope you barely notice, like the way the reeds have room to sway between the rocks, the koi fade as they swim deeper and the scene adjusts to the device it’s running on.
+
+Choose **Explore scene** and open **Explore options**. Try **Bank** for a visit from the wildlife, **Cabin** after dark or **Koi pond** if you fancy tapping the water and seeing who comes over.
+
+## Beyond the lake
+
+Some of the software I’m proudest of sits quietly in the background. One of the projects here tells the story of how a power cut could leave people spending hours recovering orders. There’s a small interactive demo so you can take the system offline, queue a few orders and bring it back up again.
+
+You’ll also find my experience as an engineer and a manager, an NFL tracker I built for the love of the Packers, and a note about the little pockets of time we find between the ordinary demands of the day.
+
+I’d like this to grow with me. More things I’ve made, more writing and, when I get back out with the camera, a few favourite photographs.
+
+---
+
+<details>
+<summary><strong>Running and maintaining the site</strong></summary>
 
 ## Run locally
 
@@ -47,3 +72,5 @@ Netlify serves `/assets/*` with a one-year immutable cache. Give each changed as
 Check the homepage at desktop and phone widths. Try the navigation, expandable text, theme switch and pause control. Open the scene, switch seasons, visit the bank and tap the pond. Check the browser console for errors.
 
 Pushing to `main` triggers a Netlify production deploy from `site/`. After deployment, open both domains and confirm they load the expected scene file.
+
+</details>
